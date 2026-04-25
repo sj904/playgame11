@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电影院大亨 - 模拟经营游戏</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <header class="top-bar">
+            <div class="logo">
+                <h1>🎬 电影院大亨</h1>
+            </div>
+            <div class="stats-bar">
+                <div class="stat">
+                    <span class="stat-icon">💰</span>
+                    <span class="stat-label">资金</span>
+                    <span id="money-display">¥50,000</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">😊</span>
+                    <span class="stat-label">满意度</span>
+                    <span id="satisfaction-display">75%</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">👥</span>
+                    <span class="stat-label">今日顾客</span>
+                    <span id="customers-display">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">📅</span>
+                    <span class="stat-label">日期</span>
+                    <span id="day-display">第 1 天</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <nav class="side-nav">
+                <button class="nav-btn active" data-tab="cinema">
+                    <span class="nav-icon">🎥</span>
+                    <span>影院</span>
+                </button>
+                <button class="nav-btn" data-tab="schedule">
+                    <span class="nav-icon">📋</span>
+                    <span>排片</span>
+                </button>
+                <button class="nav-btn" data-tab="shop">
+                    <span class="nav-icon">🍿</span>
+                    <span>商店</span>
+                </button>
+                <button class="nav-btn" data-tab="upgrade">
+                    <span class="nav-icon">🔧</span>
+                    <span>升级</span>
+                </button>
+                <button class="nav-btn" data-tab="stats">
+                    <span class="nav-icon">📊</span>
+                    <span>统计</span>
+                </button>
+            </nav>
+
+            <div class="content-area">
+                <section id="cinema-tab" class="tab-content active">
+                    <div class="cinema-view">
+                        <div class="cinema-building">
+                            <div class="cinema-facade">
+                                <div class="cinema-sign">
+                                    <h2>🎬 星光影城</h2>
+                                </div>
+                                <div class="cinema-entrance">
+                                    <div class="ticket-booth">
+                                        <span>🎟️ 售票处</span>
+                                    </div>
+                                    <div class="entrance-doors">
+                                        <div class="door">🚪</div>
+                                        <div class="door">🚪</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cinema-info">
+                                <div class="info-card">
+                                    <h3>影厅信息</h3>
+                                    <div id="auditoriums-list">
+                                        <div class="auditorium-item">
+                                            <span class="auditorium-name">1号厅</span>
+                                            <span class="auditorium-seats">50座</span>
+                                            <span class="auditorium-status available">空闲</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="info-card">
+                                    <h3>今日排片</h3>
+                                    <div id="today-movies" class="today-movies-list">
+                                        <p class="empty-hint">暂无排片，去排片页面安排吧！</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="quick-actions">
+                            <button id="next-day-btn" class="action-btn primary">
+                                <span>⏭️</span>
+                                <span>进入下一天</span>
+                            </button>
+                            <button id="pause-btn" class="action-btn">
+                                <span>⏸️</span>
+                                <span>暂停游戏</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="schedule-tab" class="tab-content">
+                    <div class="schedule-page">
+                        <div class="movie-selection">
+                            <h2>🎬 可放映电影</h2>
+                            <div id="available-movies" class="movies-grid">
+                            </div>
+                        </div>
+                        <div class="schedule-planner">
+                            <h2>📋 排片计划</h2>
+                            <div class="schedule-controls">
+                                <select id="auditorium-select">
+                                    <option value="1">1号厅 (50座)</option>
+                                </select>
+                                <select id="time-select">
+                                    <option value="10:00">10:00</option>
+                                    <option value="13:00">13:00</option>
+                                    <option value="16:00">16:00</option>
+                                    <option value="19:00">19:00</option>
+                                    <option value="22:00">22:00</option>
+                                </select>
+                                <button id="add-schedule-btn" class="schedule-btn">添加排片</button>
+                            </div>
+                            <div class="selected-movie-preview" id="selected-movie-preview">
+                                <p>请选择一部电影</p>
+                            </div>
+                            <div class="schedule-list">
+                                <h3>已安排排片</h3>
+                                <div id="scheduled-movies" class="scheduled-list">
+                                    <p class="empty-hint">暂无排片</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="shop-tab" class="tab-content">
+                    <div class="shop-page">
+                        <div class="inventory-section">
+                            <h2>📦 商品库存</h2>
+                            <div id="inventory-list" class="inventory-grid">
+                            </div>
+                        </div>
+                        <div class="shop-section">
+                            <h2>🛒 采购商品</h2>
+                            <div id="shop-items" class="shop-grid">
+                            </div>
+                            <div class="purchase-summary">
+                                <div class="purchase-info">
+                                    <span>采购总价：</span>
+                                    <span id="purchase-total">¥0</span>
+                                </div>
+                                <button id="confirm-purchase-btn" class="purchase-btn">确认采购</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="upgrade-tab" class="tab-content">
+                    <div class="upgrade-page">
+                        <h2>🔧 影院升级</h2>
+                        <div class="upgrade-categories">
+                            <div class="upgrade-category">
+                                <h3>🎥 影厅扩建</h3>
+                                <div id="auditorium-upgrades" class="upgrade-list">
+                                </div>
+                            </div>
+                            <div class="upgrade-category">
+                                <h3>✨ 设施升级</h3>
+                                <div id="facility-upgrades" class="upgrade-list">
+                                </div>
+                            </div>
+                            <div class="upgrade-category">
+                                <h3>🏪 服务升级</h3>
+                                <div id="service-upgrades" class="upgrade-list">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="stats-tab" class="tab-content">
+                    <div class="stats-page">
+                        <h2>📊 经营统计</h2>
+                        <div class="stats-summary">
+                            <div class="stat-card">
+                                <div class="stat-card-icon">💰</div>
+                                <div class="stat-card-content">
+                                    <h4>总收入</h4>
+                                    <span id="total-income">¥0</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-card-icon">📉</div>
+                                <div class="stat-card-content">
+                                    <h4>总支出</h4>
+                                    <span id="total-expenses">¥0</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-card-icon">📈</div>
+                                <div class="stat-card-content">
+                                    <h4>净利润</h4>
+                                    <span id="net-profit">¥0</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-card-icon">👥</div>
+                                <div class="stat-card-content">
+                                    <h4>累计顾客</h4>
+                                    <span id="total-customers">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stats-details">
+                            <div class="detail-section">
+                                <h3>🎬 电影票房统计</h3>
+                                <div id="movie-stats" class="stats-table">
+                                </div>
+                            </div>
+                            <div class="detail-section">
+                                <h3>🍿 商品销售统计</h3>
+                                <div id="product-stats" class="stats-table">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <div id="notification-container" class="notification-container"></div>
+        
+        <div id="day-summary-modal" class="modal">
+            <div class="modal-content">
+                <h2>📅 今日总结</h2>
+                <div class="summary-content">
+                    <div class="summary-item">
+                        <span>观影顾客：</span>
+                        <span id="summary-customers">0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>票房收入：</span>
+                        <span id="summary-box-office">¥0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>商品收入：</span>
+                        <span id="summary-product-income">¥0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>总支出：</span>
+                        <span id="summary-expenses">¥0</span>
+                    </div>
+                    <div class="summary-item total">
+                        <span>今日利润：</span>
+                        <span id="summary-profit">¥0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>顾客满意度：</span>
+                        <span id="summary-satisfaction">75%</span>
+                    </div>
+                </div>
+                <button id="close-summary-btn" class="modal-btn">开始新的一天</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
