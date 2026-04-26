@@ -191,11 +191,14 @@ class CinemaTycoonGame {
         this.renderInventory();
         this.renderShop();
         this.renderUpgrades();
+        this.renderRealtimeIncome();
+        this.renderTicketOffice();
     }
 
     getExpectedStats() {
         let expectedCustomers = 0;
         let expectedRevenue = 0;
+        let detailedStats = [];
 
         this.gameState.schedules.forEach(schedule => {
             const movie = this.gameState.availableMovies.find(m => m.id === schedule.movieId);
@@ -203,12 +206,30 @@ class CinemaTycoonGame {
             
             const baseAttendance = (movie.popularity / 100) * (this.gameState.satisfaction / 100);
             const expectedAttendance = Math.floor(auditorium.seats * baseAttendance * 0.7);
+            const expectedBoxOffice = expectedAttendance * movie.basePrice;
             
             expectedCustomers += expectedAttendance;
-            expectedRevenue += expectedAttendance * movie.basePrice;
+            expectedRevenue += expectedBoxOffice;
+
+            detailedStats.push({
+                movieTitle: movie.title,
+                time: schedule.time,
+                auditorium: auditorium.name,
+                moviePrice: movie.basePrice,
+                expectedCustomers: expectedAttendance,
+                expectedBoxOffice: expectedBoxOffice,
+                popularity: movie.popularity
+            });
         });
 
-        return { expectedCustomers, expectedRevenue };
+        const expectedProductIncome = Math.floor(expectedCustomers * 0.6 * 12);
+
+        return { 
+            expectedCustomers, 
+            expectedRevenue, 
+            expectedProductIncome,
+            detailedStats 
+        };
     }
 
     updateDisplay() {
@@ -231,6 +252,120 @@ class CinemaTycoonGame {
 
     formatNumber(num) {
         return num.toLocaleString('zh-CN');
+    }
+
+    renderRealtimeIncome() {
+        const expected = this.getExpectedStats();
+        
+        const boxOfficeEl = document.getElementById('realtime-box-office');
+        const productIncomeEl = document.getElementById('realtime-product-income');
+        const totalIncomeEl = document.getElementById('realtime-total-income');
+        const breakdownEl = document.getElementById('income-breakdown-list');
+
+        if (this.gameState.schedules.length === 0) {
+            boxOfficeEl.textContent = '¥0';
+            productIncomeEl.textContent = '¥0';
+            totalIncomeEl.textContent = '¥0';
+            breakdownEl.innerHTML = '<p class="empty-hint">排片后显示详细收入预测</p>';
+            return;
+        }
+
+        const totalIncome = expected.expectedRevenue + expected.expectedProductIncome;
+        
+        boxOfficeEl.textContent = `¥${this.formatNumber(expected.expectedRevenue)}`;
+        productIncomeEl.textContent = `¥${this.formatNumber(expected.expectedProductIncome)}`;
+        totalIncomeEl.textContent = `¥${this.formatNumber(totalIncome)}`;
+
+        breakdownEl.innerHTML = '';
+        
+        expected.detailedStats.forEach((stat, index) => {
+            const item = document.createElement('div');
+            item.className = 'breakdown-item';
+            item.style.animationDelay = `${index * 0.1}s`;
+            
+            const progressWidth = Math.min(100, (stat.popularity / 100) * 100);
+            
+            item.innerHTML = `
+                <div class="breakdown-header">
+                    <span class="breakdown-movie">${stat.movieTitle}</span>
+                    <span class="breakdown-time">${stat.time} | ${stat.auditorium}</span>
+                </div>
+                <div class="breakdown-details">
+                    <div class="detail-row">
+                        <span class="detail-label">票价</span>
+                        <span class="detail-value">¥${stat.moviePrice}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">预计观众</span>
+                        <span class="detail-value">${stat.expectedCustomers}人</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">预计票房</span>
+                        <span class="detail-value highlight">¥${this.formatNumber(stat.expectedBoxOffice)}</span>
+                    </div>
+                </div>
+                <div class="popularity-bar">
+                    <span class="bar-label">人气指数</span>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: ${progressWidth}%"></div>
+                    </div>
+                    <span class="bar-value">${stat.popularity}%</span>
+                </div>
+            `;
+            breakdownEl.appendChild(item);
+        });
+    }
+
+    renderTicketOffice() {
+        const expected = this.getExpectedStats();
+        
+        const ticketsSoldEl = document.getElementById('tickets-sold');
+        const queueLengthEl = document.getElementById('queue-length');
+        const queuePeopleEl = document.getElementById('queue-people');
+
+        if (ticketsSoldEl) {
+            ticketsSoldEl.textContent = expected.expectedCustomers;
+        }
+
+        const queueLength = Math.min(8, Math.floor(expected.expectedCustomers * 0.15));
+        if (queueLengthEl) {
+            queueLengthEl.textContent = queueLength;
+        }
+
+        if (queuePeopleEl) {
+            queuePeopleEl.innerHTML = '';
+            
+            for (let i = 0; i < queueLength; i++) {
+                const person = document.createElement('div');
+                person.className = `queue-person ${i === 0 ? 'front' : ''}`;
+                person.style.animationDelay = `${i * 0.15}s`;
+                
+                const personEmojis = ['👨', '👩', '👴', '👵', '🧑', '👧', '👦', '🧔'];
+                const randomEmoji = personEmojis[Math.floor(Math.random() * personEmojis.length)];
+                
+                person.innerHTML = `
+                    <span class="person-emoji">${randomEmoji}</span>
+                    <span class="person-bubble">🎟️</span>
+                `;
+                
+                queuePeopleEl.appendChild(person);
+            }
+        }
+
+        if (this.gameState.schedules.length > 0) {
+            const firstSchedule = this.gameState.schedules[0];
+            const movie = this.gameState.availableMovies.find(m => m.id === firstSchedule.movieId);
+            
+            const previewTitleEl = document.querySelector('.preview-title');
+            const previewPriceEl = document.querySelector('.preview-price');
+            
+            if (previewTitleEl && movie) {
+                previewTitleEl.textContent = movie.title;
+            }
+            if (previewPriceEl && movie) {
+                previewPriceEl.textContent = `¥${movie.basePrice}`;
+            }
+        }
     }
 
     renderAuditoriums() {
@@ -376,6 +511,8 @@ class CinemaTycoonGame {
         this.renderTodayMovies();
         this.renderAuditoriums();
         this.updateDisplay();
+        this.renderRealtimeIncome();
+        this.renderTicketOffice();
     }
 
     renderScheduleList() {
@@ -423,6 +560,8 @@ class CinemaTycoonGame {
         this.renderTodayMovies();
         this.renderAuditoriums();
         this.updateDisplay();
+        this.renderRealtimeIncome();
+        this.renderTicketOffice();
     }
 
     renderInventory() {

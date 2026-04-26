@@ -67,20 +67,86 @@
                             <div class="cinema-facade">
                                 <div class="cinema-sign">
                                     <h2>🎬 星光影城</h2>
+                                    <p class="tagline">精彩电影，尽在星光</p>
                                 </div>
-                                <div class="cinema-entrance">
-                                    <div class="ticket-booth">
-                                        <span>🎟️ 售票处</span>
+                                
+                                <div class="ticket-office-area">
+                                    <div class="box-office">
+                                        <div class="box-office-header">
+                                            <span class="office-icon">🎟️</span>
+                                            <span class="office-title">售票处</span>
+                                        </div>
+                                        
+                                        <div class="ticket-windows">
+                                            <div class="ticket-window">
+                                                <div class="window-top">
+                                                    <span class="window-number">窗口 1</span>
+                                                    <span class="window-status open">营业中</span>
+                                                </div>
+                                                <div class="window-display">
+                                                    <div class="movie-preview">
+                                                        <div class="preview-poster">🎬</div>
+                                                        <div class="preview-info">
+                                                            <span class="preview-title">正在售票</span>
+                                                            <span class="preview-price">¥50起</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="ticket-stats">
+                                                        <span class="sold-label">今日已售</span>
+                                                        <span class="sold-count" id="tickets-sold">0</span>
+                                                        <span class="sold-unit">张</span>
+                                                    </div>
+                                                </div>
+                                                <div class="window-bottom">
+                                                    <span class="staff">👩 售票员</span>
+                                                    <span class="queue">排队: <span id="queue-length">0</span>人</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="ticket-window" id="window-2">
+                                                <div class="window-top">
+                                                    <span class="window-number">窗口 2</span>
+                                                    <span class="window-status closed">关闭</span>
+                                                </div>
+                                                <div class="window-display locked">
+                                                    <span class="closed-message">🔒 升级解锁</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="queue-area">
+                                            <div class="queue-line">
+                                                <div class="queue-people" id="queue-people">
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="entrance-doors">
-                                        <div class="door">🚪</div>
-                                        <div class="door">🚪</div>
+                                    
+                                    <div class="entrance-gates">
+                                        <div class="gate-section">
+                                            <span class="gate-label">检票入口</span>
+                                            <div class="gates">
+                                                <div class="gate">
+                                                    <div class="gate-bar open">║</div>
+                                                    <div class="gate-status">开放</div>
+                                                </div>
+                                                <div class="gate">
+                                                    <div class="gate-bar open">║</div>
+                                                    <div class="gate-status">开放</div>
+                                                </div>
+                                                <div class="gate locked">
+                                                    <div class="gate-bar">║</div>
+                                                    <div class="gate-status">🔒</div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+                            
                             <div class="cinema-info">
                                 <div class="info-card">
-                                    <h3>影厅信息</h3>
+                                    <h3>🎥 影厅信息</h3>
                                     <div id="auditoriums-list">
                                         <div class="auditorium-item">
                                             <span class="auditorium-name">1号厅</span>
@@ -90,9 +156,43 @@
                                     </div>
                                 </div>
                                 <div class="info-card">
-                                    <h3>今日排片</h3>
+                                    <h3>📋 今日排片</h3>
                                     <div id="today-movies" class="today-movies-list">
                                         <p class="empty-hint">暂无排片，去排片页面安排吧！</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="realtime-income-panel">
+                                <h3>💰 实时收入明细</h3>
+                                <div class="income-summary">
+                                    <div class="income-item">
+                                        <span class="income-icon">🎬</span>
+                                        <div class="income-details">
+                                            <span class="income-label">预计票房</span>
+                                            <span class="income-value" id="realtime-box-office">¥0</span>
+                                        </div>
+                                    </div>
+                                    <div class="income-item">
+                                        <span class="income-icon">🍿</span>
+                                        <div class="income-details">
+                                            <span class="income-label">预计商品收入</span>
+                                            <span class="income-value" id="realtime-product-income">¥0</span>
+                                        </div>
+                                    </div>
+                                    <div class="income-item total">
+                                        <span class="income-icon">📊</span>
+                                        <div class="income-details">
+                                            <span class="income-label">预计总收入</span>
+                                            <span class="income-value" id="realtime-total-income">¥0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="income-breakdown">
+                                    <h4>📈 收入明细</h4>
+                                    <div class="breakdown-list" id="income-breakdown-list">
+                                        <p class="empty-hint">排片后显示详细收入预测</p>
                                     </div>
                                 </div>
                             </div>
