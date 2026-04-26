@@ -193,10 +193,39 @@ class CinemaTycoonGame {
         this.renderUpgrades();
     }
 
+    getExpectedStats() {
+        let expectedCustomers = 0;
+        let expectedRevenue = 0;
+
+        this.gameState.schedules.forEach(schedule => {
+            const movie = this.gameState.availableMovies.find(m => m.id === schedule.movieId);
+            const auditorium = this.gameState.auditoriums.find(a => a.id === schedule.auditoriumId);
+            
+            const baseAttendance = (movie.popularity / 100) * (this.gameState.satisfaction / 100);
+            const expectedAttendance = Math.floor(auditorium.seats * baseAttendance * 0.7);
+            
+            expectedCustomers += expectedAttendance;
+            expectedRevenue += expectedAttendance * movie.basePrice;
+        });
+
+        return { expectedCustomers, expectedRevenue };
+    }
+
     updateDisplay() {
+        const expected = this.getExpectedStats();
+        
         document.getElementById('money-display').textContent = `¥${this.formatNumber(this.gameState.money)}`;
         document.getElementById('satisfaction-display').textContent = `${Math.round(this.gameState.satisfaction)}%`;
-        document.getElementById('customers-display').textContent = this.gameState.dailySummary.customers;
+        
+        const customersEl = document.getElementById('customers-display');
+        if (this.gameState.schedules.length > 0) {
+            customersEl.textContent = `预计 ${expected.expectedCustomers} 人`;
+            customersEl.title = `预计票房：¥${this.formatNumber(expected.expectedRevenue)}`;
+        } else {
+            customersEl.textContent = this.gameState.dailySummary.customers > 0 ? 
+                this.gameState.dailySummary.customers : '待排片';
+        }
+        
         document.getElementById('day-display').textContent = `第 ${this.gameState.day} 天`;
     }
 
@@ -346,6 +375,7 @@ class CinemaTycoonGame {
         this.renderScheduleList();
         this.renderTodayMovies();
         this.renderAuditoriums();
+        this.updateDisplay();
     }
 
     renderScheduleList() {
@@ -392,6 +422,7 @@ class CinemaTycoonGame {
         this.renderScheduleList();
         this.renderTodayMovies();
         this.renderAuditoriums();
+        this.updateDisplay();
     }
 
     renderInventory() {
